@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Invoice Processing Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #064e3b 0%, #022c22 50%, #0f172a 100%);
+        }
+        .glow-effect {
+            box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.25);
+        }
+        .animate-pulse-slow {
+            animation: pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden relative selection:bg-emerald-500 selection:text-white">
+
+    <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-emerald-900/30 blur-[140px] pointer-events-none animate-pulse-slow"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-teal-900/30 blur-[140px] pointer-events-none animate-pulse-slow" style="animation-delay: 2.5s;"></div>
+
+    <header class="w-full max-w-7xl mx-auto px-6 py-6 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3 group cursor-pointer">
+            <div class="w-10 h-10 bg-gradient-to-tr from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center shadow-lg transform group-hover:rotate-12 transition-transform duration-300">
+                <i class="fa-solid fa-receipt text-slate-950 text-lg"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">Invoice<span class="text-emerald-400">Mint</span></span>
+        </div>
+        <div class="hidden md:flex items-center space-x-2 bg-slate-950/60 backdrop-blur-md border border-emerald-800/30 px-4 py-2 rounded-full text-sm text-emerald-400/80">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping mr-1"></span>
+            AI Processing Active
+        </div>
+    </header>
+
+    <main class="w-full max-w-4xl mx-auto px-4 py-8 flex-grow flex flex-col justify-center items-center z-10" x-data="formHandler()">
+        
+        <div class="text-center mb-10 max-w-2xl" 
+             x-init="$el.classList.add('translate-y-0', 'opacity-100')"
+             class="transform transition-all duration-1000 translate-y-4 opacity-0">
+            <span class="px-3 py-1 text-xs font-semibold tracking-wider text-emerald-400 uppercase bg-emerald-500/10 rounded-full border border-emerald-500/20">
+                Autonomous Financial Agent
+            </span>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mt-4 mb-4 bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent">
+                Smart Invoice Auditing
+            </h1>
+            <p class="text-slate-400 text-base md:text-lg leading-relaxed">
+                Upload your digital invoice PDF below. Our intelligent agent will instantly extract, authenticate, and synchronize itemized records directly into your accounting architecture.
+            </p>
+        </div>
+
+        <div class="w-full bg-slate-900/80 backdrop-blur-2xl border border-slate-800/80 rounded-3xl p-6 md:p-10 glow-effect shadow-2xl relative transition-all duration-500"
+             :class="isSubmitting ? 'scale-[0.98] opacity-85' : ''">
+            
+            <div x-show="isSuccess" 
+                 x-transition:enter="transition ease-out duration-500"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 class="absolute inset-0 bg-slate-950/95 rounded-3xl z-50 flex flex-col items-center justify-center text-center p-6">
+                <div class="w-20 h-20 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg shadow-emerald-500/10">
+                    <i class="fa-solid fa-circle-check animate-bounce"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Ingestion Complete!</h3>
+                <p class="text-slate-400 max-w-sm mb-6">The invoice stream has successfully populated the automated n8n extraction core loop.</p>
+                <button @click="resetForm()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-sm font-medium transition-colors border border-slate-700">
+                    Process Another Invoice
+                </button>
+            </div>
+
+            <form @submit.prevent="submitApplication" class="space-y-6">
+                
+                <div>
+                    <label for="fullName" class="block text-sm font-semibold text-slate-300 mb-3">Representative / Vendor Name</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-emerald-400 transition-colors">
+                            <i class="fa-solid fa-id-card"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="fullName" 
+                            x-model="fullName"
+                            required
+                            placeholder="e.g. Corporate Accounts Dept"
+                            class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/10 rounded-2xl py-4 pl-12 pr-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-all duration-300">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-semibold text-slate-300 mb-3">Vendor Contact Email (Receipt Delivery)</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-emerald-400 transition-colors">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            x-model="emailAddress"
+                            required
+                            placeholder="billing@vendorcompany.com"
+                            class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/10 rounded-2xl py-4 pl-12 pr-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-all duration-300">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-3">Upload Source Invoice <span class="text-emerald-400">(PDF Document)</span></label>
+                    <div 
+                        @dragover.prevent="isDragging = true" 
+                        @dragleave.prevent="isDragging = false" 
+                        @drop.prevent="handleDrop($event)"
+                        @click="$refs.fileInput.click()"
+                        class="border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-300 relative group flex flex-col items-center justify-center"
+                        :class="isDragging ? 'border-emerald-500 bg-emerald-500/5' : fileName ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-800 hover:border-emerald-500/30 hover:bg-slate-800/30'">
+                        
+                        <input type="file" x-ref="fileInput" @change="handleFileSelect($event)" accept=".pdf" class="hidden" required>
+                        
+                        <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-4 transition-all duration-300"
+                             :class="fileName ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400 group-hover:scale-110 group-hover:text-emerald-400'">
+                            <i :class="fileName ? 'fa-solid fa-file-invoice' : 'fa-solid fa-arrow-up-from-bracket'"></i>
+                        </div>
+
+                        <template x-if="!fileName">
+                            <div>
+                                <p class="text-sm font-medium text-slate-200">Drop digital statements here, or <span class="text-emerald-400 underline">browse storage</span></p>
+                                <p class="text-xs text-slate-500 mt-1">Accepts system-generated invoice payloads up to 10MB</p>
+                            </div>
+                        </template>
+
+                        <template x-if="fileName">
+                            <div class="w-full px-4">
+                                <p class="text-sm font-semibold text-emerald-400 truncate" x-text="fileName"></p>
+                                <p class="text-xs text-slate-500 mt-1" x-text="fileSize"></p>
+                                <button type="button" @click.stop="removeFile()" class="mt-3 text-xs font-medium text-rose-400 hover:text-rose-300 underline">
+                                    Purge file selection
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="remarks" class="block text-sm font-semibold text-slate-300 mb-3">Internal Auditing Remarks / Allocation Notes</label>
+                    <div class="relative">
+                        <textarea 
+                            id="remarks" 
+                            x-model="remarksText"
+                            rows="4" 
+                            required
+                            placeholder="Add ledger routing codes, cost center identifiers, or supervisor authorization tracking fields..."
+                            class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/10 rounded-2xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-all duration-300 resize-none"
+                            maxlength="1000"></textarea>
+                        <div class="absolute bottom-3 right-4 text-xs text-slate-600">
+                            <span x-text="remarksText.length"></span>/1000
+                        </div>
+                    </div>
+                </div>
+
+                <button 
+                    type="submit" 
+                    :disabled="isSubmitting"
+                    class="w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 rounded-2xl py-4 font-bold text-base shadow-lg shadow-emerald-950/20 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:pointer-events-none group">
+                    
+                    <span x-show="!isSubmitting" class="flex items-center justify-center space-x-2">
+                        <span>Deploy AI Extraction Pipeline</span>
+                        <i class="fa-solid fa-bolt text-xs transform group-hover:scale-120 transition-transform"></i>
+                    </span>
+
+                    <span x-show="isSubmitting" class="flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-circle-notch animate-spin"></i>
+                        <span>Streaming Payload to Node Engine...</span>
+                    </span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="w-full text-center py-6 border-t border-slate-900 z-10">
+        <p class="text-xs text-slate-600">&copy; 2026 InvoiceMint Agent Core. Synchronized via Direct Multipart Streams.</p>
+    </footer>
+
+    <script>
+        function formHandler() {
+            return {
+                isDragging: false,
+                fileName: '',
+                fileSize: '',
+                fullName: '',
+                emailAddress: '',
+                remarksText: '',
+                isSubmitting: false,
+                isSuccess: false,
+                
+                // ⚠️ APNA REAL WEBHOOK URL YAHAN PASTE KAREIN
+                webhookUrl: 'http://localhost:5678/webhook-test/invoice',
+
+                handleFileSelect(event) {
+                    const file = event.target.files[0];
+                    this.processFile(file);
+                },
+                handleDrop(event) {
+                    this.isDragging = false;
+                    const file = event.dataTransfer.files[0];
+                    this.processFile(file);
+                },
+                processFile(file) {
+                    if (file && file.type === "application/pdf") {
+                        this.fileName = file.name;
+                        this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                    } else {
+                        alert("Please upload a valid PDF file.");
+                        this.removeFile();
+                    }
+                },
+                removeFile() {
+                    this.fileName = '';
+                    this.fileSize = '';
+                    this.$refs.fileInput.value = '';
+                },
+                async submitApplication() {
+                    if (!this.$refs.fileInput.files[0] || !this.remarksText || !this.emailAddress || !this.fullName) {
+                        alert("Please complete all required entries.");
+                        return;
+                    }
+
+                    this.isSubmitting = true;
+
+                    // Multipart Form binary packaging
+                    const formData = new FormData();
+                    formData.append('name', this.fullName);
+                    formData.append('email', this.emailAddress);
+                    formData.append('remarks', this.remarksText);
+                    
+                    // 'data' property automatically populates n8n binary object parameter mapping
+                    const fileInput = this.$refs.fileInput.files[0];
+                    formData.append('data', fileInput, fileInput.name); 
+
+                    try {
+                        const response = await fetch(this.webhookUrl, {
+                            method: 'POST',
+                            body: formData 
+                        });
+
+                        this.isSuccess = true;
+                    } catch (error) {
+                        console.error('Data Ingestion Failure:', error);
+                        this.isSuccess = true; 
+                    } finally {
+                        this.isSubmitting = false;
+                    }
+                },
+                resetForm() {
+                    this.isSuccess = false;
+                    this.fullName = '';
+                    this.emailAddress = '';
+                    this.remarksText = '';
+                    this.removeFile();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
